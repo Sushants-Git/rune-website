@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Logo from "./components/Logo";
 import Setup from "./components/Setup";
+import SessionPanel from "./components/SessionPanel";
 import StatusPanel from "./components/StatusPanel";
 import TerminalDemo from "./components/TerminalDemo";
 import Cmd from "./components/Cmd";
@@ -123,6 +124,9 @@ export default function App() {
             ))}
           </div>
 
+          <p className="section__note section__note--after">
+            Rebind any of them in Settings → Shortcuts.
+          </p>
         </section>
 
         {/* --- Status ----------------------------------------------------- */}
@@ -162,6 +166,28 @@ export default function App() {
           </div>
         </section>
 
+
+        {/* --- Sessions --------------------------------------------------- */}
+        <section className="section" id="sessions">
+          <div className="section__head">
+            <h2>Every session, one key away.</h2>
+          </div>
+
+          <p className="section__note">
+            <code>⌘L</code> lists every Claude Code, Codex, OpenCode and pi session on
+            the machine, live ones first. <code>⏎</code> jumps to a live one, or resumes a
+            saved one in a new workspace. Typing searches titles and folders, then
+            everything said in the transcripts. Try <code>stripe</code>.
+          </p>
+
+          <SessionPanel />
+
+          <p className="section__note section__note--after">
+            Second accounts are found too. A <code>~/.claude-work</code> or{" "}
+            <code>~/.codex-work</code> home marks its sessions <code>work</code>, and
+            resuming one starts the agent in that account.
+          </p>
+        </section>
 
         {/* --- Install ---------------------------------------------------- */}
         <section className="section" id="install">

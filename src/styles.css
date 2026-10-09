@@ -45,8 +45,24 @@
      is what the app does and what a web page can only imitate. On a static
      picture there is nothing behind it worth seeing through to, so the blur
      bought a smeared terminal and a panel whose darkness moved with it. */
-  --panel: oklch(18.5% 0.007 155);
-  --panel-bar: oklch(21.5% 0.007 155);
+  --panel: #0e0e0e; /* Settings.Defaults.panelBackground, white 0.055 */
+  /* The window's ground around the terminal card: the terminal's own colour
+     mixed a step toward white. */
+  --panel-bar: #1d1d1d;
+
+  /* Ink on the panel, PaletteStyle's primary / secondary / tertiary. */
+  --pal-text: #f5f5f5;
+  --pal-soft: rgb(255 255 255 / 0.55);
+  --pal-faint: rgb(255 255 255 / 0.36);
+
+  /* Highlight ▸ Grey, the default: the prompt, the footer keys, the "where
+     you are" dot and the search matches take --accent; the selected row is a
+     faint wash with a slightly quieter bar. */
+  --accent: rgb(153 161 171);
+  --accent-lit: rgb(205 211 219);
+  --sel-fill: rgb(255 255 255 / 0.06);
+  --sel-bar: rgb(107 115 128);
+  --star: rgb(229 192 123);
 
   /* Activity, from Sources/Rune/Activity.swift.
      `-lit` is the version that sits on the dark panel, `-ink` the one that has
@@ -469,11 +485,14 @@ code {
   position: relative;
 }
 
+/* The window as the app draws it since 0.28: the terminal is a card on the
+   window's ground, inset 8pt from the sides and bottom with rounded corners,
+   and no margin above. */
 .term {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--panel);
+  background: var(--panel-bar);
   border: 1px solid #00000014;
   box-shadow: 0 26px 52px -22px #00000059, 0 2px 6px -2px #00000026;
 }
@@ -482,10 +501,8 @@ code {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 34px;
-  padding-inline: 12px;
-  background: var(--panel-bar);
-  border-bottom: 1px solid #ffffff0f;
+  height: 38px;
+  padding-inline: 14px;
 }
 
 .term__lights {
@@ -500,21 +517,56 @@ code {
   border-radius: 50%;
 }
 
+/* With a single tab there is no strip: its mark, badge and name sit centred
+   where a title would go. */
 .term__title {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   margin-inline: auto;
   padding-right: 42px; /* balances the lights, so the title sits centred */
-  font-family: var(--mono);
-  font-size: 11px;
-  color: #ffffff59;
+  font-size: 12.5px;
+  color: var(--pal-soft);
   white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.term__title b {
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.82);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.term__path {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--pal-faint);
+}
+
+/* The activity state as a badge on the mark, the way a tab carries it. */
+.term__mark {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+.term__state {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 2px var(--panel-bar);
+}
+
 .term__body {
+  margin: 0 8px 8px;
+  border-radius: 8px;
+  background: var(--panel);
   padding: 16px 16px 22px;
   font-family: var(--mono);
   font-size: 12px;
@@ -726,7 +778,7 @@ code {
 
 /* Inside the window the list has to leave room for the chrome around it. */
 .term__palette .pal__list {
-  max-height: 206px;
+  max-height: 216px;
 }
 
 /* --- Sections, which are all just lists ----------------------------------- */
@@ -754,6 +806,11 @@ code {
   font-size: 14.5px;
   line-height: 1.62;
   color: var(--soft);
+}
+
+/* A note that follows a panel or a list rather than introducing it. */
+.section__note--after {
+  margin: 22px 0 0;
 }
 
 /* The row is the whole layout system: mono key, name, then the words. */
@@ -991,32 +1048,50 @@ code {
    `.pal__input--still` it tied on specificity and lost on source order, and the
    still panel rendered its placeholder as if something had been typed. */
 .statuspanel .pal__input {
-  color: #ffffff4d;
+  color: var(--pal-faint);
   user-select: none;
 }
 
-/* --- The ⌘K palette, in the app's own colours ----------------------------- */
+/* --- The pickers, in the app's own colours -------------------------------- */
+
+/* Since 0.30 the pickers look like the terminal they sit in: the system
+   monospace a point below the size it replaced, on the terminal's own
+   background rather than glass, a `›` prompt, flat full-width rows with a bar
+   down the selected one, statuses as coloured text after a dot, `[live]` in
+   brackets, a ★ for pinned, and the footer keys in the accent beside
+   lower-case words. PaletteStyle in SwitcherPalette.swift.
+
+   The accent is the default Grey of Settings ▸ Appearance ▸ Highlight. */
 
 .panel {
   background: var(--panel);
-  border: 1px solid rgb(255 255 255 / 0.09);
-  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
   overflow: hidden;
-  color: #fafafa;
+  color: var(--pal-text);
+  font-family: var(--mono);
   box-shadow: 0 22px 44px -20px #0000004d, 0 2px 6px -2px #00000026;
 }
 
 .panel__rule {
   height: 1px;
-  background: #ffffff14;
+  background: rgb(255 255 255 / 0.07);
 }
 
 .pal__field {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px;
-  color: #ffffff4d;
+  padding: 13px 14px;
+  color: var(--pal-faint);
+}
+
+.pal__prompt {
+  flex: none;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
 }
 
 .pal__input {
@@ -1025,92 +1100,94 @@ code {
   background: none;
   border: 0;
   outline: none;
-  color: #fafafa;
-  font-family: var(--sans);
-  font-size: 15px;
-  letter-spacing: -0.01em;
+  color: var(--pal-text);
+  font-family: var(--mono);
+  font-size: 14px;
 }
 
 .pal__input::placeholder {
-  color: #ffffff4d;
+  color: var(--pal-faint);
 }
 
 .pal__list {
   list-style: none;
-  padding: 6px;
-  /* 6px pad + six 40px rows, so the list never clips a row in half */
-  max-height: 246px;
+  padding: 6px 0;
+  /* 6px pad + six 34px rows, so the list never clips a row in half */
+  max-height: 216px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #ffffff26 transparent;
 }
 
+/* Flat and full width, with a bar down the leading edge — the cursor line of a
+   terminal list rather than a pill. PaletteRowView. */
 .pal__row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 8px;
-  border-radius: 7px;
+  gap: 9px;
+  height: 34px;
+  padding: 0 14px;
   cursor: pointer;
-  scroll-margin: 6px;
 }
 
 .pal__row[data-sel="true"] {
-  background: #ffffff14;
+  background: var(--sel-fill);
+  box-shadow: inset 3px 0 0 var(--sel-bar);
 }
 
-/* IconTile in SwitcherPalette.swift: 24pt square, 6pt continuous radius. A real
-   mark gets a white tile and 17pt of artwork; a plain shell gets the dim tile
-   and a full-bleed symbol. */
+/* IconTile: the mark alone in an 18pt box, 16pt of artwork, no tile behind
+   it. One that paints its own square keeps a 4pt radius. */
 .tile {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 18px;
+  height: 18px;
   display: grid;
   place-items: center;
   flex: none;
 }
 
-.tile--art {
-  background: #ffffffeb;
+.tile svg {
+  width: 16px;
+  height: 16px;
 }
 
-.tile--art svg {
-  width: 17px;
-  height: 17px;
+.tile--square svg {
+  border-radius: 4px;
 }
 
 .tile--shell {
-  background: #ffffff12;
-  color: #ffffff8c;
+  color: var(--pal-soft);
 }
 
 .tile--shell svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 
 .pal__name {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.pal__name mark {
-  background: none;
-  color: var(--turn-lit);
-  font-weight: 700;
-}
-
-.pal__path {
-  font-size: 11.5px;
-  color: #ffffff59;
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+  flex: 0 1 auto;
+}
+
+/* What a search matched, in the accent. */
+.pal__row mark,
+.pal__name mark {
+  background: none;
+  color: var(--accent-lit);
+  font-weight: 700;
+}
+
+.pal__path {
+  font-size: 10px;
+  color: var(--pal-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 10 auto;
 }
 
 .pal__spacer {
@@ -1118,37 +1195,51 @@ code {
   min-width: 8px;
 }
 
+.pal__star {
+  flex: none;
+  font-size: 11px;
+  color: var(--star);
+  margin-right: -3px;
+}
+
+/* `[live]`, `[current]`: bracketed rather than boxed. A box is the loudest
+   thing in a monospaced list. */
 .pal__chip {
   flex: none;
-  font-size: 10.5px;
-  color: #ffffff59;
-  background: #ffffff12;
-  border-radius: 4px;
-  padding: 3px 7px;
+  font-size: 11px;
+  color: var(--pal-faint);
+  white-space: nowrap;
 }
 
-/* Where you came from, so ⎋ has somewhere obvious to put you back. */
-.pal__chip--now {
-  color: #ffffff8c;
+.pal__chip--strong {
+  color: var(--pal-soft);
 }
 
-.pal__pin {
+/* Where you are: a dot in the accent, not the word. */
+.pal__here {
   flex: none;
-  color: #ffffff59;
-  translate: 0 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pal__bell {
+  flex: none;
+  color: var(--pal-faint);
 }
 
 .pal__empty {
   padding: 28px 14px;
   text-align: center;
-  color: #ffffff59;
-  font-size: 13px;
+  color: var(--pal-faint);
+  font-size: 12px;
 }
 
 .pal__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 6px 14px;
   justify-content: flex-end;
   padding: 9px 14px;
 }
@@ -1156,50 +1247,110 @@ code {
 .pal__hint {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  color: #ffffff59;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--pal-faint);
 }
 
-.cap {
-  font-family: var(--sans);
-  font-size: 10px;
+/* No keycap box: the key in the accent and the word beside it in grey, the
+   way a terminal program lists its keys. Keycap in SwitcherPalette.swift. */
+.pal__key {
   font-weight: 500;
-  color: #ffffff8c;
-  background: #ffffff14;
-  border: 1px solid #ffffff1a;
-  border-radius: 4px;
-  min-width: 18px;
-  height: 16px;
-  padding: 0 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  color: var(--accent);
 }
 
 @media (max-width: 520px) {
   .pal__path {
     display: none;
   }
+
+  .pal__foot {
+    justify-content: flex-start;
+  }
+}
+
+/* --- ⌘L ------------------------------------------------------------------- */
+
+.sessions {
+  max-width: 560px;
+}
+
+/* A tab per agent, each counting the current matches, an accent underline on
+   the one showing. AgentTabs in SessionPalette.swift. */
+.sessions__tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sessions__tab {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  background: none;
+  border: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--pal-soft);
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
+  line-height: 32px;
+}
+
+.sessions__tab span {
+  font-size: 11px;
+  color: var(--pal-faint);
+}
+
+.sessions__tab[aria-selected="true"] {
+  color: var(--pal-text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Seven 46pt rows, so the list holds them all. */
+.sessions__list {
+  max-height: none;
+}
+
+.sessions__row {
+  height: 46px;
+  cursor: default;
+}
+
+.sessions__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sessions__text .pal__name {
+  font-weight: 500;
+}
+
+.sessions__text .pal__path {
+  display: block;
 }
 
 /* --- Activity badge, on the panel ----------------------------------------- */
 
-/* ActivityBadge in Activity.swift: 18 tall, 4 radius, a 6px dot inset 7 from
-   the leading edge with 5 to the text, and both pinned to centerYAnchor. */
+/* ActivityBadge in Activity.swift: coloured text after a 6px dot, no box. In a
+   monospaced list a filled badge is the loudest thing on the row, and this
+   should be the most legible thing on it instead. */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   height: 18px;
-  padding: 0 7px;
-  border-radius: 4px;
-  font-size: 10.5px;
-  font-weight: 500;
+  font-size: 11px;
   line-height: 1;
   flex: none;
   white-space: nowrap;
-  background: color-mix(in oklch, var(--tone) 15%, transparent);
   color: var(--tone);
 }
 

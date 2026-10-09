@@ -15,8 +15,11 @@ CSS-in-JS, no state library. Colours are OKLCH where they need mixing.
 
 ## What's here
 
-Warm paper, small type, and one dark thing: the ⌘K panel, because that is the
-app itself. Everything on the page is a row — a mono key on the left, plain
+Warm paper, small type, and one dark thing: the pickers, because they are the
+app itself. They are drawn the way the app has drawn them since 0.30 —
+monospace on the terminal's background, a `›` prompt, flat rows with a grey bar
+down the selected one — and the tokens for that look sit at the top of
+`styles.css`. Everything on the page is a row — a mono key on the left, plain
 words on the right — and every section carries a keyboard shortcut, because a
 page about never leaving the keyboard should not need a mouse to read.
 
@@ -27,6 +30,7 @@ The interactive pieces are real rather than screenshots:
 | `components/TerminalDemo.jsx` | The hero. Plays one round on load, arrowing through the switcher and previewing each workspace behind it, then hands over: the panel stays up, the field takes focus, and typing filters. |
 | `components/CommandPalette.jsx` | The switcher itself. Filtering uses `fuzzy()` in `data.js`, ported line for line from `FuzzyMatch` in `SwitcherPalette.swift`, so `usl` ranks `usr-local` the way the terminal does. |
 | `components/StatusPanel.jsx` | The same panel, still, in the states section. |
+| `components/SessionPanel.jsx` | ⌘L's list: a tab per agent, live sessions first, and typing that searches titles and then transcripts with the same telescope-style rule as `AgentHistory.matchRanges`. |
 | `components/KeyBar.jsx` | The page's own hint bar, shaped like the one at the foot of ⌘K. |
 | `components/Badge.jsx` | The activity readout, mirroring `ActivityBadge` in `Activity.swift`: the agent's own words when they are short enough, the elapsed clock only while `working`. |
 

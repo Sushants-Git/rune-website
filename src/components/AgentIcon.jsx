@@ -1,14 +1,15 @@
 import { PROGRAMS } from "./ProgramIcons";
 
-/* The row tile, reproduced from IconTile in Sources/Rune/SwitcherPalette.swift.
+/* The row's mark, reproduced from IconTile in Sources/Rune/SwitcherPalette.swift.
 
    The marks themselves are lifted verbatim from AgentIcon.swift, which is why
-   they carry their own brand colours rather than currentColor. Several are
-   near-black and were drawn for light backgrounds, so — exactly as the app does
-   — a recognised agent gets a white tile of its own, the way an app icon sits in
-   a launcher. A row running a recognised program gets the same treatment, from
-   the same 24 marks the app carries. Only a genuinely unrecognised shell falls
-   through to the dim tile and an SF Symbol. */
+   they carry their own brand colours rather than currentColor. Since 0.30 the
+   pickers draw a mark alone, the way the tab strip shows it — no white tile
+   behind it. A mark that paints its own square (Codex) keeps rounded corners so
+   it doesn't read as a hole cut in the panel, and opencode ships a second,
+   dark-surface mark because its light one is a pale block in a near-black frame
+   that vanishes on a dark terminal. Only a genuinely unrecognised shell falls
+   through to an SF Symbol in the panel's grey. */
 
 export default function AgentIcon({ agent, program }) {
   const art = MARKS[agent] ?? PROGRAMS.find((p) => p.id === program)?.mark;
@@ -21,7 +22,9 @@ export default function AgentIcon({ agent, program }) {
     );
   }
 
-  return <span className="tile tile--art">{art}</span>;
+  return (
+    <span className={`tile tile--art${agent === "codex" ? " tile--square" : ""}`}>{art}</span>
+  );
 }
 
 const MARKS = {
@@ -49,10 +52,20 @@ const MARKS = {
     </svg>
   ),
 
+  // The dark-surface variant (`AgentIcon.openCode.image(onDark: true)`): the
+  // panel here is always dark.
   opencode: (
-    <svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <path d="M180 240H60V120H180V240Z" fill="#CFCECD" />
-      <path d="M180 60H60V240H180V60ZM240 300H0V0H240V300Z" fill="#211E1E" />
+    <svg viewBox="0 0 32 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path d="M24 32H8V16H24V32Z" fill="#4B4646" />
+      <path d="M24 8H8V32H24V8ZM32 40H0V0H32V40Z" fill="#F1ECEC" />
+    </svg>
+  ),
+
+  pi: (
+    <svg viewBox="0 0 800 800" aria-hidden="true">
+      <path fill="#F09082" d="M165.29 165.29H517.36V400H400V282.65H165.29Z" />
+      <path fill="#4D9ABF" d="M165.29 282.65H282.65V400H400V517.36H282.65V634.72H165.29Z" />
+      <path fill="#F1BE58" d="M517.36 400H634.72V634.72H517.36Z" />
     </svg>
   ),
 };

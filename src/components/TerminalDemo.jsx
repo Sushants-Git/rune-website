@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { SESSIONS, WORKSPACES } from "../data";
+import { ACTIVITY, SESSIONS, WORKSPACES } from "../data";
+import AgentIcon from "./AgentIcon";
 import CommandPalette from "./CommandPalette";
 
 /* A terminal that shows you the ⌘K switcher, then gets out of the way and asks
@@ -215,8 +216,21 @@ export default function TerminalDemo() {
                 <i style={{ background: "#febc2e" }} />
                 <i style={{ background: "#28c840" }} />
               </span>
+              {/* One tab, so no strip: the mark, its state and the name sit
+                  centred where a title would go, the way the app draws a
+                  workspace with a single tab. */}
               <span className="term__title">
-                {workspace.name} — {workspace.path}
+                <span className="term__mark">
+                  <AgentIcon agent={workspace.agent} program={workspace.program} />
+                  {ACTIVITY[workspace.activity]?.label && (
+                    <i
+                      className="term__state"
+                      style={{ "--tone": ACTIVITY[workspace.activity].tone }}
+                    />
+                  )}
+                </span>
+                <b>{workspace.name}</b>
+                <span className="term__path">{workspace.path}</span>
               </span>
             </div>
 

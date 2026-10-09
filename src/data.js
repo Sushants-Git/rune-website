@@ -10,7 +10,7 @@ export const GHOSTTY = "https://github.com/ghostty-org/ghostty";
    Releases API at run time (see useRelease.js), because a version baked in here
    is wrong the moment the next tag ships, and this page already shipped three
    releases out of date. */
-export const VERSION = "0.13.7";
+export const VERSION = "0.31.2";
 
 /* Rune is ad-hoc signed, not signed with a Developer ID, so macOS quarantines
    the download and refuses the first launch. Saying so plainly beats letting
@@ -86,8 +86,9 @@ export const ACTIVITY = {
    and the registration goes into ~/.config/opencode/opencode.json. */
 export const OPENCODE_HOOK = "rune install-opencode-hook";
 
-/* Where each agent's state comes from. All three publish now: opencode gained a
-   plugin in 0.8.x, so the old "publishes nothing" line is no longer true. */
+/* Where each agent's state comes from. All four publish now: opencode gained a
+   plugin in 0.8.x, and pi (0.31) is read from its own session log the way
+   Codex's words are — there is no status file and no hook. */
 export const SOURCES = [
   {
     name: "Claude Code",
@@ -98,6 +99,10 @@ export const SOURCES = [
     detail: "the progress spinner it animates in the terminal title",
   },
   {
+    name: "pi",
+    detail: "its own session log in ~/.pi/agent/sessions",
+  },
+  {
     name: "opencode",
     detail: "a plugin, installed with one command",
   },
@@ -105,9 +110,10 @@ export const SOURCES = [
 
 /* What the ⌘K list holds: workspaces, in creation order, never reshuffled.
 
-   Five, one per kind of mark: a multiplexer, a Claude task, an editor, a Codex
-   task, an opencode task. Enough to show that a row can be a command you ran or
-   a job you handed off, without a list long enough to need scrolling. */
+   Six, one per kind of mark: a multiplexer, a Claude task, an editor, a Codex
+   task, a pi task, an opencode task. Enough to show that a row can be a command
+   you ran or a job you handed off, without a list long enough to need
+   scrolling. */
 export const WORKSPACES = [
   {
     id: "scratch",
@@ -144,6 +150,14 @@ export const WORKSPACES = [
     agent: "codex",
     activity: "working",
     elapsed: "1m 8s",
+  },
+  {
+    id: "parser",
+    name: "Port the config parser to tree-sitter",
+    path: "~/cli",
+    agent: "pi",
+    activity: "working",
+    elapsed: "4m 51s",
   },
   {
     id: "design-system",
@@ -209,6 +223,18 @@ export const SESSIONS = {
     ["dim", ""],
     ["out", "grep -c '/v1/export' api.log    1,204"],
   ],
+  parser: [
+    ["cmd", "pi"],
+    ["agent", "π Swapping the hand-rolled lexer for tree-sitter-toml."],
+    ["dim", ""],
+    ["out", "edited  src/config/parse.rs      +118  −241"],
+    ["out", "edited  Cargo.toml                 +2"],
+    ["dim", ""],
+    ["agent", "π Error spans come out of the tree now, so the"],
+    ["agent", "  'line 0' reports go away with the old lexer."],
+    ["dim", ""],
+    ["out", "cargo test config::   27 passed"],
+  ],
   // A workspace whose name is the command you ran in it, which is what most of
   // them look like once you stop naming things after repositories.
   scratch: [
@@ -223,10 +249,6 @@ export const SESSIONS = {
   ],
 };
 
-/* Only the ones Rune adds. Copy, paste, font size and the rest behave the way
-   they do in every other terminal, and listing them is noise. */
-/* Only the ones Rune adds. Copy, paste and font size behave the way they do in
-   every other terminal, and listing them is noise. */
 /* Only what Rune adds. Copy, paste, font size and the rest behave the way they
    do in every other terminal, and listing them is noise.
 
@@ -239,16 +261,25 @@ export const SESSIONS = {
 
    ⌘W is one row rather than two. It closed a terminal in the Panes group and a
    ⌘K row in the switcher group, and since 0.13.7 those are the same key doing
-   the same thing to whatever you are looking at. */
+   the same thing to whatever you are looking at.
+
+   The pickers come right after the switcher: ⌘L is the one you will press
+   most once you have more than a day of sessions, ⌘J and ⌘; less often. → and
+   ← are only keys inside ⌘K, and say so. */
 export const KEYS = [
   ["⌘K", "Switch to workspace…"],
   ["⌘N", "New workspace"],
+  ["⌘L", "Agent sessions, live and saved"],
   ["⌘W", "Close the terminal, or the ⌘K row"],
   ["⌘P", "Pin a workspace to the top of ⌘K"],
   ["⌘1–⌘9", "Jump to a workspace by position"],
   ["⌘R", "Rename a workspace, in place"],
+  ["→", "In ⌘K, ring me when this agent stops. Twice: every time"],
   ["⌥1–⌥9", "Jump to a tab by position"],
   ["↑ ↓", "Move through ⌘K, previewing each one"],
+  ["⌘J", "Windows on the left, workspaces and tabs on the right"],
+  ["⌘;", "The other open apps. → quits one"],
+  ["← ←", "In ⌘K, detach a workspace into its own window"],
   ["⌘T", "New tab"],
   ["⌘D / ⌘⇧D", "Split right / down"],
   ["⌘F", "Find in the scrollback"],
@@ -259,6 +290,78 @@ export const KEYS = [
   ["⌘⌥=", "Equalize the splits"],
   ["⌘⇧N", "New window"],
   ["⌘⇧W", "Close the window"],
+  ["⌘⇧,", "Reload the Ghostty config and Rune's settings"],
+];
+
+/* What ⌘L lists: every agent session Rune can find, live ones first, then the
+   saved ones newest first. Shaped like a row of SessionPalette.swift — the
+   title, then the account (only when it isn't the default) and the folder,
+   with `[live]` or the time on the right. The agent is the icon and the tab,
+   never a word on the row.
+
+   `said` is a line from the transcript, for the search below: typing matches
+   titles and folders at once, and what was said in the session as soon as you
+   pause. Sessions found only by what was said sort below the rest. */
+export const AGENTS = ["claude", "codex", "opencode", "pi"];
+
+export const AGENT_SESSIONS = [
+  {
+    id: "s-wide",
+    agent: "claude",
+    title: "Implement wide event logging",
+    folder: "~/api",
+    live: true,
+    said: "one line per request carrying everything",
+  },
+  {
+    id: "s-spike",
+    agent: "codex",
+    title: "Find the memory spike using logs",
+    folder: "~/api",
+    live: true,
+    said: "/v1/export builds the whole csv in memory",
+  },
+  {
+    id: "s-parser",
+    agent: "pi",
+    title: "Port the config parser to tree-sitter",
+    folder: "~/cli",
+    live: true,
+    said: "error spans come out of the tree now",
+  },
+  {
+    id: "s-tokens",
+    agent: "opencode",
+    title: "design-system",
+    folder: "~/web",
+    when: "2:41 PM",
+    said: "tooltip still hard-codes two greys",
+  },
+  {
+    id: "s-flaky",
+    agent: "claude",
+    account: "work",
+    title: "Why is the checkout test flaky on CI",
+    folder: "~/shop",
+    when: "Yesterday",
+    said: "the clock is mocked in one file and not the other",
+  },
+  {
+    id: "s-migrate",
+    agent: "codex",
+    title: "Migrate the cron jobs to the queue",
+    folder: "~/worker",
+    when: "Tuesday",
+    said: "retries now back off instead of hammering stripe",
+  },
+  {
+    id: "s-docs",
+    agent: "claude",
+    title: "Rewrite the README install section",
+    folder: "~/cli",
+    when: "Sep 14",
+    said: "xattr clears the quarantine flag once",
+  },
 ];
 
 /* ---------------------------------------------------------------------------
