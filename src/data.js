@@ -12,7 +12,8 @@ export const GHOSTTY = "https://github.com/ghostty-org/ghostty";
    releases out of date. */
 export const VERSION = "0.31.2";
 
-/* Rune is ad-hoc signed, not signed with a Developer ID, so macOS quarantines
+/* Rune is signed with its own self-signed certificate (so permissions survive
+   an update), not with a Developer ID, and isn't notarized, so macOS quarantines
    the download and refuses the first launch. Saying so plainly beats letting
    someone meet "Rune is damaged" with no explanation and conclude the download
    is broken — it isn't, it's unsigned, which is a different and fixable thing.
@@ -54,7 +55,7 @@ export const INSTALL_STEPS = [
   },
   {
     title: "Clear the quarantine flag",
-    desc: "Rune is signed ad-hoc, so macOS calls it damaged on first launch. It isn't. Run this once, or use System Settings → Privacy & Security → Open Anyway.",
+    desc: "Rune isn't notarized by Apple, so macOS calls it damaged on first launch. It isn't. Run this once, or use System Settings → Privacy & Security → Open Anyway.",
     cmd: QUARANTINE,
     shot: "/steps/3-terminal.png",
   },
