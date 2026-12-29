@@ -2328,12 +2328,12 @@ svg.su__folder {
   position: relative;
 }
 
-/* The window's own shape, slid 18px down and left: a second sheet under the
+/* The window's own shape, slid 12px down and left: a second sheet under the
    first. Far enough out that both visible edges have room for the lines. */
 .tour__frame > .dither {
   z-index: 0;
-  top: 18px;
-  left: -18px;
+  top: 12px;
+  left: -12px;
   border-radius: 9px;
   transition: width var(--tour), height var(--tour);
 }
