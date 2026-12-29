@@ -2339,9 +2339,9 @@ svg.su__folder {
 .demo > .dither {
   z-index: 0;
   /* Close behind the window, like the offset panel behind a comic frame. */
-  top: 18px;
-  left: -18px;
-  width: calc(100% + 18px + 50vw);
+  top: 12px;
+  left: -12px;
+  width: calc(100% + 12px + 50vw);
   height: 100%;
   border-radius: 12px 0 0 12px;
 }
