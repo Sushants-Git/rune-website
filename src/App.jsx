@@ -277,6 +277,9 @@ export default function App() {
               <a href={GHOSTTY} target="_blank" rel="noreferrer">
                 libghostty
               </a>
+              <span className="label__emoji" aria-hidden="true">
+                👻
+              </span>
             </p>
             <h1>
               The terminal for humans{" "}

@@ -242,6 +242,15 @@ code {
   transition: color 0.18s var(--expo), border-color 0.18s var(--expo);
 }
 
+/* The ghost after libghostty: a size up from the 11px label so it reads as a
+   ghost, nudged down so it sits on the caps. */
+.label__emoji {
+  margin-left: 6px;
+  font-size: 14px;
+  letter-spacing: 0;
+  vertical-align: -1px;
+}
+
 .label a:hover {
   color: var(--ink);
   border-color: var(--ink);
@@ -1421,7 +1430,7 @@ code {
 .pal__hint {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 11px;
   color: var(--pal-faint);
 }
@@ -1431,6 +1440,9 @@ code {
 .pal__key {
   font-weight: 500;
   color: var(--accent);
+  /* ⌘ and its letter nearly touch in this face at 11px. */
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
 }
 
 @media (max-width: 520px) {
