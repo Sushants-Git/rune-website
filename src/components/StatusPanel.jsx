@@ -1,7 +1,7 @@
 import { WORKSPACES } from "../data";
 import AgentIcon from "./AgentIcon";
 import Badge from "./Badge";
-import { Prompt, Star } from "./CommandPalette";
+import { Hint, Prompt, Star } from "./CommandPalette";
 
 /* The indicators, shown on the thing they appear on rather than described in a
    legend beside it. A row of ⌘K is small enough to reproduce exactly, so there
@@ -31,10 +31,20 @@ export default function StatusPanel() {
             <span className="pal__name">{row.name}</span>
             <span className="pal__path">{row.path}</span>
             <span className="pal__spacer" />
-            <Badge activity={row.activity} detail={row.detail} elapsed={row.elapsed} />
+            <Badge activity={row.activity} headline={row.headline} detail={row.detail} elapsed={row.elapsed} />
           </li>
         ))}
       </ul>
+
+      <div className="panel__rule" />
+
+      <div className="pal__foot">
+        <Hint keys={["⌘R"]} label="rename" />
+        <Hint keys={["⌘P"]} label="pin" />
+        <Hint keys={["→"]} label="notify" />
+        <Hint keys={["←"]} label="detach" />
+        <Hint keys={["esc"]} label="dismiss" />
+      </div>
     </div>
   );
 }

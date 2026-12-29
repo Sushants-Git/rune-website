@@ -1,95 +1,151 @@
-import { useState } from "react";
-import { INSTALL_STEPS, REPO } from "../data";
+import { QUARANTINE, REPO } from "../data";
 import Cmd from "./Cmd";
 import Logo from "./Logo";
 
 /* The page you land on when you press Download.
 
-   The download itself has already started in the background; this is what to do
-   with the file once it arrives. It is a page rather than a section because the
-   moment someone needs it is the moment they have stopped reading the landing
-   page — they are looking at a dmg in their Downloads folder and at a dialog
-   that says the app is damaged.
+   The download has already started; this is what to do with the file once it
+   arrives. Laid out the way Hunch's setup page is: the mark and one line on
+   top, then four cards. The two quick steps sit side by side with a small
+   drawing each, and the two that need a sentence more take the full width.
 
-   Four steps, each with room for a picture. Numbers on the left, one sentence
-   each, and the only step that asks anything unusual of you carries the command
-   that does it. */
+   The drawings are markup, not screenshots. A screenshot dates the moment
+   macOS moves a button, and the last set still said Rune 0.13.8 in its title
+   bar eighteen releases later. */
 export default function Setup({ version, downloadUrl }) {
   return (
-    <div className="wrap">
-      <header className="nav">
-        <div className="nav__in">
-          <a className="brand" href="#">
-            <Logo />
-            ~/Rune
-          </a>
-          <div className="nav__right">
-            <a href="#">← back</a>
-            <a href={REPO} target="_blank" rel="noreferrer">
-              github ↗
-            </a>
-          </div>
-        </div>
+    <main className="su">
+      <header className="su__head">
+        <a href="#" aria-label="Back to Rune">
+          <Logo size={56} />
+        </a>
+        <h1>Thanks for downloading</h1>
+        <p className="su__lede">
+          Your download should start by itself. If it didn't,{" "}
+          <a href={downloadUrl}>download Rune {version} here</a>.
+        </p>
       </header>
 
-      <main>
-        <section className="setup">
-          <p className="label">Rune {version}</p>
-          <h1>Thanks for downloading.</h1>
-          <p className="section__note" style={{ marginTop: "1rem" }}>
-            Your download will begin automatically. If it didn't start,{" "}
-            <a className="link" href={downloadUrl}>
-              download Rune manually
-            </a>
-            .
-          </p>
+      <ol className="su__steps">
+        <li>
+          <div className="su__art" aria-hidden="true">
+            <div className="su__bub su__file">
+              <Logo size={22} />
+              <span>
+                Rune.dmg<small>17 MB · Done</small>
+              </span>
+            </div>
+          </div>
+          <div className="su__txt">
+            <em />
+            <h2>Open Rune.dmg</h2>
+            <p>It's in Downloads. If there are several, open the newest.</p>
+          </div>
+        </li>
 
-          <ol className="setup__list">
-            {INSTALL_STEPS.map((step, i) => (
-              <li className="setup__step" key={step.title}>
-                <div className="setup__body">
-                  <span className="setup__n">{String(i + 1).padStart(2, "0")}</span>
-                  <div className="setup__text">
-                    <h2>{step.title}</h2>
-                    <p>{step.desc}</p>
-                    {step.cmd && <Cmd cmd={step.cmd} />}
+        <li>
+          <div className="su__art" aria-hidden="true">
+            <div className="su__app">
+              <Logo size={44} />
+              Rune
+            </div>
+            <span className="su__arrow">→</span>
+            <div className="su__app">
+              <svg className="su__folder" viewBox="0 0 44 38">
+                <defs>
+                  <linearGradient id="su-fold" x1="0" y1="0" x2="0" y2="1">
+                    <stop stopColor="#7cc8ff" />
+                    <stop offset="1" stopColor="#3f9bf2" />
+                  </linearGradient>
+                </defs>
+                <path
+                  fill="url(#su-fold)"
+                  d="M0 7a5 5 0 0 1 5-5h10.3a4 4 0 0 1 3 1.35L21 6.5h17a6 6 0 0 1 6 6V32a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z"
+                />
+              </svg>
+              Applications
+            </div>
+          </div>
+          <div className="su__txt">
+            <em />
+            <h2>Drag Rune into Applications</h2>
+            <p>Onto the folder beside it. Then eject the Rune disk.</p>
+          </div>
+        </li>
+
+        <li className="su__wide">
+          <div className="su__txt">
+            <em />
+            <h2>Allow Rune to open</h2>
+            <p>
+              macOS blocks apps without a paid Apple signature. Paste this into Terminal
+              once.
+            </p>
+          </div>
+          <div className="su__cmd">
+            <Cmd cmd={QUARANTINE} />
+          </div>
+          <p className="su__or">Or do it without Terminal:</p>
+          <div className="su__shots">
+            <div className="su__shot">
+              <div className="su__art" aria-hidden="true">
+                <div className="su__stack">
+                  <div className="su__bub su__side">
+                    <div>General</div>
+                    <div className="su__on">Privacy &amp; Security</div>
+                    <div>Touch ID &amp; Password</div>
                   </div>
+                  <span className="su__down">↓</span>
+                  <span>Security</span>
                 </div>
-                <Shot src={step.shot} alt={step.title} width={step.shotWidth} />
-              </li>
-            ))}
-          </ol>
+              </div>
+              <p>
+                <span>
+                  Open Rune once, then open <b>System Settings</b> and click{" "}
+                  <b>Privacy &amp; Security</b>. Scroll down to <b>Security</b>.
+                </span>
+              </p>
+            </div>
+            <div className="su__shot">
+              <div className="su__art" aria-hidden="true">
+                <div className="su__bub su__row">
+                  <span>"Rune" was blocked to protect your Mac.</span>
+                  <span className="su__key su__go">Open Anyway</span>
+                </div>
+              </div>
+              <p>
+                <span>
+                  Click <b>Open Anyway</b> and confirm.
+                </span>
+              </p>
+            </div>
+          </div>
+        </li>
 
-          <p className="section__note" style={{ marginTop: "2.4rem" }}>
-            Anything else is in the{" "}
-            <a className="link" href={REPO} target="_blank" rel="noreferrer">
-              README
-            </a>
-            .
-          </p>
-        </section>
-      </main>
+        <li className="su__wide su__last">
+          <div className="su__art" aria-hidden="true">
+            <div className="su__bub su__keys">
+              <kbd>⌘</kbd>
+              <kbd>K</kbd>
+            </div>
+          </div>
+          <div className="su__txt">
+            <em />
+            <h2>Open Rune</h2>
+            <p>
+              It uses the Ghostty config you already have. Press <b>⌘K</b> to see your
+              workspaces.
+            </p>
+          </div>
+        </li>
+      </ol>
 
-      <footer className="foot">
-        <span className="foot__mark">
-          <Logo size={18} />
-        </span>
-        <a href="#">← the rest of the page</a>
+      <footer className="su__foot">
+        <a href="#">← Back to the site</a> ·{" "}
+        <a href={REPO} target="_blank" rel="noreferrer">
+          GitHub
+        </a>
       </footer>
-    </div>
-  );
-}
-
-/* A picture that isn't there yet leaves nothing behind rather than a broken
-   image icon: the frame unmounts on the first error, so the step is just words
-   until a file exists at that path. */
-function Shot({ src, alt, width }) {
-  const [missing, setMissing] = useState(false);
-  if (!src || missing) return null;
-
-  return (
-    <figure className="shot" style={width ? { maxWidth: width } : undefined}>
-      <img src={src} alt={alt} loading="lazy" onError={() => setMissing(true)} />
-    </figure>
+    </main>
   );
 }

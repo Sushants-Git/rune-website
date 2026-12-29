@@ -8,6 +8,34 @@
    to be the only picture on the page.
 --------------------------------------------------------------------------- */
 
+/* GT Walsheim ships in two weights. Medium answers for everything from 500 up,
+   so a 600 or 700 in a rule below gets the real Medium and never a smeared,
+   synthesised bold. */
+@font-face {
+  font-family: "GT Walsheim Pro";
+  src: url(/fonts/GTWalsheimProRegular.woff2) format("woff2");
+  font-weight: 400;
+  /* block, not swap: the files are preloaded, so the wait is a few
+     milliseconds, and text never shows in a stand-in face and then jumps. */
+  font-display: block;
+}
+@font-face {
+  font-family: "GT Walsheim Pro";
+  src: url(/fonts/GTWalsheimProMedium.woff2) format("woff2");
+  font-weight: 500 700;
+  /* block, not swap: the files are preloaded, so the wait is a few
+     milliseconds, and text never shows in a stand-in face and then jumps. */
+  font-display: block;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url(/fonts/GeistMono.woff2) format("woff2");
+  font-weight: 100 900;
+  /* block, not swap: the files are preloaded, so the wait is a few
+     milliseconds, and text never shows in a stand-in face and then jumps. */
+  font-display: block;
+}
+
 :root {
   /* Paper.
 
@@ -17,7 +45,7 @@
      A neutral pulled a few thousandths toward the green Rune already puts on
      every working row is neither, and it ties the page to the one hue the
      product actually owns. */
-  --page: oklch(98.8% 0.005 152);
+  --page: #ffffff;
   --surface: oklch(99.7% 0.002 152);
   /* Ink. The original neutral ramp, untinted: the lighter, sage-tinted text was
      tried and taken back out. The paper keeps its tint; the words do not. */
@@ -45,10 +73,14 @@
      is what the app does and what a web page can only imitate. On a static
      picture there is nothing behind it worth seeing through to, so the blur
      bought a smeared terminal and a panel whose darkness moved with it. */
-  --panel: #0e0e0e; /* Settings.Defaults.panelBackground, white 0.055 */
+  --panel: #17171a; /* a step up from the app's own #0e0e0e, which read as pure black on paper */
+  /* How a dark surface is filled: solid, never see-through, but lit a little
+     from above so it has a top and a bottom. */
+  --panel-fill: linear-gradient(180deg, #1e1e21, #141416);
+  --panel-rim: inset 0 1px 0 rgb(255 255 255 / 0.1);
   /* The window's ground around the terminal card: the terminal's own colour
      mixed a step toward white. */
-  --panel-bar: #1d1d1d;
+  --panel-bar: #252528;
 
   /* Ink on the panel, PaletteStyle's primary / secondary / tertiary. */
   --pal-text: #f5f5f5;
@@ -77,8 +109,9 @@
      scrollback, which is a line of terminal output rather than a status. */
   --ask-lit: oklch(78% 0.15 62);
 
-  --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The same two faces as hunch.sushant.tech, served from here. */
+  --sans: "GT Walsheim Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* A touch of overshoot. This is the only place the page is allowed to be
      bouncy, and it is what keeps it from feeling like a spec sheet. */
@@ -267,7 +300,6 @@ code {
   width: 100%;
   max-width: 1060px;
   margin-inline: auto;
-  padding-inline: 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -315,13 +347,15 @@ code {
 }
 
 .hero h1 {
-  margin-top: 16px;
-  font-size: clamp(32px, 4.6vw, 46px);
+  margin-top: 18px;
+  font-size: clamp(34px, 5vw, 54px);
+  letter-spacing: -0.035em;
+  line-height: 1.04;
   max-width: 14ch;
 }
 
-/* The marker stroke. Drawn behind the words, slightly crooked, and it grows in
-   on load the way you'd actually drag a highlighter across a line. */
+/* The last words of the headline, kept on one line so the agents' marks can
+   hang off the end of them. */
 .mark {
   position: relative;
   white-space: nowrap;
@@ -332,31 +366,10 @@ code {
   isolation: isolate;
 }
 
-.mark::before {
-  content: "";
-  position: absolute;
-  inset: 8% -0.28em 6%;
-  background: var(--marker);
-  border-radius: 3px 10px 4px 8px;
-  rotate: -0.9deg;
-  z-index: -1;
-  transform-origin: left center;
-  animation: swipe 0.55s var(--expo) 0.35s both;
-}
-
-@keyframes swipe {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-
 .hero__sub {
-  margin-top: 20px;
-  max-width: 50ch;
-  font-size: 16px;
+  margin-top: 22px;
+  max-width: 26em;
+  font-size: 17px;
   line-height: 1.62;
   color: var(--soft);
 }
@@ -492,9 +505,15 @@ code {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--panel-bar);
+  /* A little light on it: the flat black read as a slab. A soft sheen falls
+     from the top left, and a hairline of white runs round the inside edge the
+     way the rim of a pane of glass catches light. */
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.09), transparent 55%),
+    linear-gradient(180deg, #2b2b2e, #1d1d20);
   border: 1px solid #00000014;
-  box-shadow: 0 26px 52px -22px #00000059, 0 2px 6px -2px #00000026;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    0 26px 52px -22px #00000059, 0 2px 6px -2px #00000026;
 }
 
 .term__bar {
@@ -566,7 +585,8 @@ code {
 .term__body {
   margin: 0 8px 8px;
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--panel-fill);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
   padding: 16px 16px 22px;
   font-family: var(--mono);
   font-size: 12px;
@@ -720,7 +740,9 @@ code {
   inset: 0;
   z-index: 2;
   border-radius: 12px;
-  background: rgb(0 0 0 / 0.6);
+  /* Light enough that the terminal behind the list is still a terminal —
+     you can read that work is going on — and not a black sheet. */
+  background: rgb(10 10 12 / 0.3);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s var(--expo);
@@ -781,6 +803,15 @@ code {
   max-height: 216px;
 }
 
+/* The list over the hero window: a shade lighter than the terminal behind it
+   and lit along the top, so it sits above the window. Solid, not see-through. */
+.term__palette .panel {
+  background: linear-gradient(180deg, #26262a, #1a1a1d);
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 24px 48px -18px #000000b3,
+    0 2px 8px -2px #00000066;
+}
+
 /* --- Sections, which are all just lists ----------------------------------- */
 
 .section {
@@ -802,13 +833,152 @@ code {
 
 .section__note {
   margin: -8px 0 22px;
-  max-width: 58ch;
+  /* The width of the panel under it, so the words and the picture share an edge. */
+  max-width: 560px;
   font-size: 14.5px;
   line-height: 1.62;
   color: var(--soft);
 }
 
 /* A note that follows a panel or a list rather than introducing it. */
+/* --- The pickers, one at a time ------------------------------------------- */
+
+/* One timing for everything that moves when you pick a tab — the marker, the
+   shell and the lists inside it — so the change reads as a single move. */
+.tour__tabs,
+.tour__frame {
+  --tour: 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tour__tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  isolation: isolate;
+}
+
+.tour__pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 8px;
+  background: var(--ink);
+  transition: translate var(--tour), width var(--tour), height var(--tour);
+}
+
+.tour__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 9px;
+  border: 1px solid var(--ring);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, scale 0.15s var(--expo);
+}
+
+.tour__tab:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.tour__tab:active {
+  scale: 0.97;
+}
+
+/* The marker is the fill; the chosen tab only turns its words white and gives
+   up its outline to it. */
+.tour__tab[aria-selected="true"] {
+  border-color: transparent;
+  color: #fff;
+}
+
+.tour__key {
+  font-family: var(--mono);
+  font-size: 12px;
+  /* ⌘ and its letter sit nearly touching in this face at this size. */
+  letter-spacing: 0.16em;
+  margin-right: -0.16em;
+  opacity: 0.7;
+}
+
+.tour__notes {
+  display: grid;
+  margin-bottom: 22px;
+}
+
+.tour__note {
+  grid-area: 1 / 1;
+  margin: 0;
+  /* The five notes are stacked. The hidden ones must not catch the pointer,
+     or they sit over the visible one and its text cannot be selected. */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.tour__note[data-on="true"] {
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  opacity: 1;
+  transition: opacity 0.24s ease 0.08s;
+}
+
+/* The shell is the panel: the dark, the border and the shadow belong to it,
+   and the lists inside are drawn bare. It eases to the size of the list you
+   picked while that list slides in over the one leaving. */
+.tour__shell {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel-fill);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
+  box-shadow: var(--panel-rim), 0 22px 44px -20px #0000004d, 0 2px 6px -2px #00000026;
+  box-sizing: content-box;
+  transition: width var(--tour), height var(--tour);
+}
+
+.tour__shell .panel,
+.tour__shell .strip {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.tour__shell .strip__bar {
+  background: var(--panel-bar);
+}
+
+.tour__view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: translate var(--tour), opacity 0.14s ease;
+}
+
+.tour__view[data-side="before"] { translate: -28px 0; }
+.tour__view[data-side="after"] { translate: 28px 0; }
+
+.tour__view[data-side="on"] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: translate var(--tour), opacity 0.22s ease 0.05s;
+}
+
 .section__note--after {
   margin: 22px 0 0;
 }
@@ -830,39 +1000,41 @@ code {
   padding-top: 1px;
 }
 
-/* One column narrow, two when there is room for them.
-
-   Multi-column rather than a grid, because `columns` fills down the first
-   column before starting the second: 1–10 on the left, 11–19 on the right, so
-   the order survives being folded in half. A two-column grid would lay the list
-   out across the rows instead and put the second-most-used chord where the
-   eleventh should be.
-
-   Single column is capped short of the shell — the longest description is about
-   fifty characters, and a full-width row would strand the key and its words at
-   opposite ends of the screen. */
+/* The shortcuts: three short lists side by side, one under the other when
+   the screen is narrow. */
 .keys {
-  max-width: 46rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 40px;
 }
 
-@media (min-width: 880px) {
+@media (max-width: 880px) {
   .keys {
-    max-width: none;
-    columns: 2;
-    column-gap: 56px;
-  }
-
-  /* Half the width means half the room for words, so the key column gives some
-     back. The widest chord on the list is ⌘⌥ ← ↑ ↓ →, which sits inside 7rem —
-     the 8.4rem a full-width row uses was slack that a column can't spare. */
-  .keys .row--tight {
-    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-columns: 1fr;
+    max-width: 30rem;
   }
 }
 
-/* A row is one thing: never let a column break land inside one. */
-.keys .row {
-  break-inside: avoid;
+.keys__group h3 {
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* No rules between them: eight short lines under a label hold together by
+   themselves, and the dashes were most of the section's ink. */
+.keys__row {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding-block: 5px;
+  font-size: 14.5px;
+  color: var(--soft);
 }
 
 /* The rule under a row separates it from the next one, so the last row has
@@ -1064,13 +1236,13 @@ code {
    The accent is the default Grey of Settings ▸ Appearance ▸ Highlight. */
 
 .panel {
-  background: var(--panel);
+  background: var(--panel-fill);
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 8px;
   overflow: hidden;
   color: var(--pal-text);
   font-family: var(--mono);
-  box-shadow: 0 22px 44px -20px #0000004d, 0 2px 6px -2px #00000026;
+  box-shadow: var(--panel-rim), 0 22px 44px -20px #0000004d, 0 2px 6px -2px #00000026;
 }
 
 .panel__rule {
@@ -1269,6 +1441,194 @@ code {
   }
 }
 
+/* --- ⌘J ------------------------------------------------------------------- */
+
+/* Two lists side by side: windows, and what the highlighted one holds. Wider
+   than the other panels because it is two of them. */
+.windows {
+  max-width: 720px;
+}
+
+.windows__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+}
+
+.windows__col + .windows__col {
+  border-left: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.windows__col ul {
+  list-style: none;
+  padding: 0 0 6px;
+}
+
+.windows__head {
+  padding: 12px 14px 8px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pal-soft);
+}
+
+.windows__row {
+  height: 44px;
+  cursor: default;
+}
+
+.windows__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.windows__text .pal__path {
+  font-size: 10.5px;
+}
+
+@media (max-width: 620px) {
+  .windows__cols {
+    grid-template-columns: 1fr;
+  }
+
+  .windows__col + .windows__col {
+    border-left: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.07);
+  }
+}
+
+/* --- ⌘; ------------------------------------------------------------------- */
+
+.apps {
+  max-width: 560px;
+}
+
+.apps .pal__input {
+  color: var(--pal-faint);
+  user-select: none;
+}
+
+.apps .pal__row {
+  cursor: default;
+}
+
+.apps__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0 -1px;
+}
+
+.apps__count {
+  margin-right: auto;
+}
+
+/* --- The tab strip -------------------------------------------------------- */
+
+/* A window cut off below its first line: the strip is the picture, the
+   terminal under it is only there to say what the strip belongs to. */
+.strip {
+  max-width: 720px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel-bar);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 22px 44px -20px #0000004d, 0 2px 6px -2px #00000026;
+  color: var(--pal-text);
+}
+
+.strip__bar {
+  display: flex;
+  align-items: flex-end;
+  height: 38px;
+  padding: 0 10px;
+}
+
+.strip__lights {
+  display: flex;
+  gap: 7px;
+  align-self: center;
+  margin-right: 14px;
+}
+
+.strip__lights i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.strip__lights i:nth-child(2) { background: #febc2e; }
+.strip__lights i:nth-child(3) { background: #28c840; }
+
+.strip__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 190px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 8px 8px 0 0;
+  font-size: 12px;
+  color: var(--pal-soft);
+}
+
+.strip__tab[data-sel="true"] {
+  background: var(--panel);
+  color: var(--pal-text);
+}
+
+/* The hairline between two resting tabs, the way Chrome draws it. */
+.strip__tab[data-sel="false"] + .strip__tab[data-sel="false"] {
+  box-shadow: -1px 0 0 rgb(255 255 255 / 0.12);
+  border-radius: 0;
+}
+
+.strip__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strip__x,
+.strip__plus {
+  color: var(--pal-soft);
+  font-size: 14px;
+}
+
+.strip__plus {
+  align-self: center;
+  margin-left: 12px;
+}
+
+.strip__body {
+  /* Tall enough that the window is not a sliver beside the lists it shares a
+     frame with. */
+  height: 230px;
+  padding: 12px 14px;
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.strip__body p { line-height: 1.9; white-space: pre; color: var(--pal-text); }
+.strip__out { color: var(--pal-faint, #8a8a8a) !important; }
+.strip__caret { display: inline-block; width: 7px; height: 14px; vertical-align: -2px; background: #d0d0d0; }
+.strip__prompt { color: var(--working-lit); }
+.strip__dir { color: #56b6c2; }
+
+@media (max-width: 620px) {
+  .strip__tab[data-sel="false"]:nth-child(n + 4) {
+    display: none;
+  }
+}
+
 /* --- ⌘L ------------------------------------------------------------------- */
 
 .sessions {
@@ -1312,9 +1672,11 @@ code {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
-/* Seven 46pt rows, so the list holds them all. */
+/* Five 46pt rows and the pad; the rest scroll, as they do in the app. Seven
+   on show made this the tallest thing on the page by a long way. */
 .sessions__list {
-  max-height: none;
+  /* Four rows, so this list is the same height as the other four. */
+  max-height: 196px;
 }
 
 .sessions__row {
@@ -1542,4 +1904,398 @@ code {
 
 .link:hover {
   border-color: var(--ink);
+}
+
+.tour__more {
+  line-height: 2;
+}
+
+.tour__more a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.tour__more a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Every list fills the shell, with its hint row held to the bottom edge. */
+.tour__frame:not([data-measuring]) .tour__view {
+  height: 100%;
+}
+
+.tour__view > * {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The rule above a hint row takes the slack, so the hints sit on the bottom
+   edge. Not the rule under the search field, which is the second child. */
+.tour__view .panel > .panel__rule:nth-last-child(2):not(:nth-child(2)) {
+  margin-top: auto;
+}
+
+.tour__view .windows__cols {
+  flex: 1;
+}
+
+.tour__view .windows__cols + .panel__rule {
+  margin-top: 0 !important;
+}
+
+.tour__view .strip__body {
+  flex: 1;
+  margin-top: 0;
+}
+
+/* --- Setup page ------------------------------------------------------------
+   The same page Hunch has: mark and one line centred on top, then cards. */
+
+.su {
+  max-width: 688px;
+  margin: 0 auto;
+  padding: 88px 24px 64px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.su a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.su__head {
+  text-align: center;
+}
+
+.su__head .logo {
+  display: block;
+  margin: 0 auto;
+}
+
+.su__head h1 {
+  font-size: clamp(2.2rem, 7vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  margin: 16px 0 10px;
+}
+
+.su__lede {
+  color: var(--soft);
+}
+
+.su__steps {
+  list-style: none;
+  padding: 0;
+  margin: 56px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  counter-reset: su-step;
+}
+
+.su__steps > li {
+  border: 1px solid var(--ring);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.su__art {
+  background: #ebebeb;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 500 10px/1.2 -apple-system, "SF Pro Text", system-ui, sans-serif;
+  color: #1b1b1d;
+}
+
+.su__txt {
+  min-width: 0;
+  padding: 20px 22px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-content: center;
+}
+
+.su__txt em {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #fff;
+  background: var(--ink);
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  margin-top: 3px;
+}
+
+.su__txt em::before {
+  counter-increment: su-step;
+  content: counter(su-step);
+}
+
+.su__txt h2 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.su__txt p {
+  grid-column: 2;
+  color: var(--soft);
+  font-size: 0.94rem;
+}
+
+.su b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.su__wide {
+  grid-column: 1 / -1;
+}
+
+.su__wide > .su__txt {
+  padding-bottom: 14px;
+}
+
+.su__cmd {
+  padding: 0 22px;
+}
+
+.su__cmd .step {
+  margin: 0;
+  padding: 12px 10px 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #f4f4f4;
+}
+
+/* Always there to press: on the home page the button waits for a hover, here
+   copying the line is the whole step. */
+.su__cmd .copy {
+  opacity: 1;
+  background: #fff;
+}
+
+.su__or {
+  padding: 18px 22px 10px;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.su__shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+  padding: 0 22px 20px;
+  counter-reset: su-shot;
+}
+
+.su__shot .su__art {
+  border-radius: 12px;
+  height: 150px;
+  min-height: 0;
+}
+
+.su__shot p {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px;
+  margin-top: 9px;
+  color: var(--soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.su__shot p::before {
+  counter-increment: su-shot;
+  content: counter(su-shot, lower-alpha);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.72rem;
+  width: 20px;
+  height: 20px;
+  line-height: 19px;
+  text-align: center;
+  border-radius: 50%;
+  background: #ebebeb;
+  margin-top: 1px;
+}
+
+/* The last step: drawing on the left, words beside it. */
+.su__last {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.su__last .su__art {
+  min-height: 112px;
+}
+
+.su__last > .su__txt {
+  padding-bottom: 20px;
+}
+
+/* Small drawings */
+.su__bub {
+  background: rgb(255 255 255 / 0.82);
+  border-radius: 10px;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 8px 18px -8px rgb(0 0 0 / 0.3);
+}
+
+.su__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+}
+
+.su__file small {
+  display: block;
+  color: #6f6f76;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.su__app {
+  text-align: center;
+}
+
+.su__app .logo,
+.su__folder {
+  width: 44px;
+  height: 44px;
+  display: block;
+  margin: 0 auto 5px;
+}
+
+svg.su__folder {
+  height: 38px;
+  margin-top: 6px;
+}
+
+.su__arrow {
+  color: #6f6f76;
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+
+.su__key {
+  display: block;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.07);
+  white-space: nowrap;
+}
+
+.su__go {
+  outline: 2px solid #2f7ff0;
+  outline-offset: 1.5px;
+}
+
+.su__side {
+  width: 146px;
+  padding: 5px;
+}
+
+.su__side div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  color: #6f6f76;
+  font-weight: 400;
+}
+
+.su__side div::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3.5px;
+  background: #c9c9cf;
+  flex: none;
+}
+
+.su__side .su__on {
+  background: #2f7ff0;
+  color: #fff;
+  font-weight: 500;
+}
+
+.su__side .su__on::before {
+  background: rgb(255 255 255 / 0.9);
+}
+
+.su__down {
+  color: #6f6f76;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.su__stack {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.su__row {
+  width: 196px;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.su__row span:not(.su__key) {
+  flex: 1;
+  min-width: 0;
+}
+
+.su__keys {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.su__keys kbd {
+  font: 500 15px/1 -apple-system, system-ui, sans-serif;
+  min-width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 1.5px 0 rgb(0 0 0 / 0.14);
+}
+
+.su__foot {
+  text-align: center;
+  color: var(--soft);
+  font-size: 0.88rem;
+  margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+  .su { padding-top: 56px; }
+  .su__steps { grid-template-columns: 1fr; }
+  .su__last { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 460px) {
+  .su__shots { grid-template-columns: 1fr; }
 }
