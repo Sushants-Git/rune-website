@@ -15,12 +15,14 @@ import { ACTIVITY } from "../data";
      has been stopped is not something you can act on. */
 const MAX_DETAIL = 22;
 
-export default function Badge({ activity, detail, elapsed }) {
+export default function Badge({ activity, headline, detail, elapsed }) {
   const state = ACTIVITY[activity];
   if (!state?.label) return null;
 
   const short = detail && detail.length <= MAX_DETAIL;
-  const text = short ? detail : state.label;
+  // Since 0.32 the agent says what it is blocked on ("needs approval", "has a
+  // question"), and that word wins over both the generic label and the detail.
+  const text = headline ?? (short ? detail : state.label);
 
   return (
     <span className="badge" style={{ "--tone": state.tone }} title={detail ?? undefined}>

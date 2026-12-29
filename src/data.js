@@ -80,13 +80,6 @@ export const ACTIVITY = {
   waiting: { label: "your turn", tone: "var(--turn-lit)", pulses: false },
 };
 
-/* The one agent that needs something installed before it can report.
-
-   The paths are the ones installOpenCodeHook() actually writes, not a
-   description of them: the plugin lands at ~/.config/opencode/plugin/rune.js
-   and the registration goes into ~/.config/opencode/opencode.json. */
-export const OPENCODE_HOOK = "rune install-opencode-hook";
-
 /* Where each agent's state comes from. All four publish now: opencode gained a
    plugin in 0.8.x, and pi (0.31) is read from its own session log the way
    Codex's words are — there is no status file and no hook. */
@@ -157,16 +150,16 @@ export const WORKSPACES = [
     name: "Port the config parser to tree-sitter",
     path: "~/cli",
     agent: "pi",
-    activity: "working",
-    elapsed: "4m 51s",
+    // Blocked on a permission prompt. Agents report what they are waiting for
+    // themselves (Program Status Protocol), so the row says which kind.
+    activity: "waiting",
+    headline: "needs approval",
   },
   {
     id: "design-system",
     name: "design-system",
     path: "~/web",
     agent: "opencode",
-    // Since 0.8.x opencode reports through a plugin rather than being guessed
-    // at, so its rows carry a state like any other agent's.
     activity: "waiting",
   },
 ];
@@ -223,6 +216,16 @@ export const SESSIONS = {
     ["agent", "  before it writes a byte. Streaming would flatten it."],
     ["dim", ""],
     ["out", "grep -c '/v1/export' api.log    1,204"],
+    ["dim", ""],
+    ["agent", "◇ Rewriting it to stream rows as they are read."],
+    ["out", "edited  src/api/export.ts         +38  −61"],
+    ["out", "edited  src/lib/csv.ts            +24   −9"],
+    ["dim", ""],
+    ["out", "running 12 tests…"],
+    ["out", "✓ 12 passed"],
+    ["dim", ""],
+    ["out", "14:31   rss  418MB   after /v1/export"],
+    ["agent", "◇ Flat. Peak memory no longer follows the row count."],
   ],
   parser: [
     ["cmd", "pi"],
@@ -234,7 +237,7 @@ export const SESSIONS = {
     ["agent", "π Error spans come out of the tree now, so the"],
     ["agent", "  'line 0' reports go away with the old lexer."],
     ["dim", ""],
-    ["out", "cargo test config::   27 passed"],
+    ["ask", "Run `cargo test config::`?  (y/n)"],
   ],
   // A workspace whose name is the command you ran in it, which is what most of
   // them look like once you stop naming things after repositories.
@@ -267,31 +270,45 @@ export const SESSIONS = {
    The pickers come right after the switcher: ⌘L is the one you will press
    most once you have more than a day of sessions, ⌘J and ⌘; less often. → and
    ← are only keys inside ⌘K, and say so. */
-export const KEYS = [
-  ["⌘K", "Switch to workspace…"],
-  ["⌘N", "New workspace"],
-  ["⌘L", "Agent sessions, live and saved"],
-  ["⌘W", "Close the terminal, or the ⌘K row"],
-  ["⌘P", "Pin a workspace to the top of ⌘K"],
-  ["⌘1–⌘9", "Jump to a workspace by position"],
-  ["⌘R", "Rename a workspace, in place"],
-  ["→", "In ⌘K, ring me when this agent stops. Twice: every time"],
-  ["⌥1–⌥9", "Jump to a tab by position"],
-  ["↑ ↓", "Move through ⌘K, previewing each one"],
-  ["⌘J", "Windows on the left, workspaces and tabs on the right"],
-  ["⌘;", "The other open apps. → quits one"],
-  ["← ←", "In ⌘K, detach a workspace into its own window"],
-  ["⌘T", "New tab"],
-  ["⌘D / ⌘⇧D", "Split right / down"],
-  ["⌘F", "Find in the scrollback"],
-  ["⌘G / ⌘⇧G", "Next / previous match"],
-  ["⌘⌥ ← ↑ ↓ →", "Focus the pane that way"],
-  ["⌘⇧[ / ⌘⇧]", "Previous / next tab"],
-  ["⌘⇧↵", "Zoom a pane, or put it back"],
-  ["⌘⌥=", "Equalize the splits"],
-  ["⌘⇧N", "New window"],
-  ["⌘⇧W", "Close the window"],
-  ["⌘⇧,", "Reload the Ghostty config and Rune's settings"],
+export const KEY_GROUPS = [
+  {
+    name: "Workspaces",
+    keys: [
+      ["⌘K", "Switch"],
+      ["⌘N", "New"],
+      ["⌘1–⌘9", "Jump by position"],
+      ["⌘P", "Pin to the top"],
+      ["⌘R", "Rename"],
+      ["⌘W", "Close"],
+      ["→", "Ring me when it stops"],
+      ["← ←", "Detach into a window"],
+    ],
+  },
+  {
+    name: "Tabs and panes",
+    keys: [
+      ["⌘T", "New tab"],
+      ["⌥1–⌥9", "Jump to a tab"],
+      ["⌘⇧[ / ⌘⇧]", "Previous / next tab"],
+      ["⌘D / ⌘⇧D", "Split right / down"],
+      ["⌘⌥ ← ↑ ↓ →", "Focus a pane"],
+      ["⌘⇧↵", "Zoom a pane"],
+      ["⌘⌥=", "Equalize the splits"],
+    ],
+  },
+  {
+    name: "Everything else",
+    keys: [
+      ["⌘L", "Agent sessions"],
+      ["⌘J", "Windows"],
+      ["⌘;", "Other apps"],
+      ["⌘F", "Find in the scrollback"],
+      ["⌘G / ⌘⇧G", "Next / previous match"],
+      ["⌘⇧N", "New window"],
+      ["⌘⇧W", "Close the window"],
+      ["⌘⇧,", "Reload the config"],
+    ],
+  },
 ];
 
 /* What ⌘L lists: every agent session Rune can find, live ones first, then the

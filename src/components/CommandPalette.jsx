@@ -184,7 +184,7 @@ export default function CommandPalette({
               <span className="pal__path">{row.path}</span>
               <span className="pal__spacer" />
 
-              <Badge activity={row.activity} detail={row.detail} elapsed={row.elapsed} />
+              <Badge activity={row.activity} headline={row.headline} detail={row.detail} elapsed={row.elapsed} />
               {bells[row.id] && bells[row.id] !== "off" && (
                 <Bell always={bells[row.id] === "always"} />
               )}

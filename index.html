@@ -8,9 +8,17 @@
       name="description"
       content="An ergonomic macOS terminal, built for moving fast with agents. Everything is just a key away. A shell around libghostty."
     />
-    <meta name="theme-color" content="#fcfcfc" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="https://rune.sushant.tech/" />
+    <!--
+      The text inside #root is for readers that do not run JavaScript. A browser
+      that does would paint it for a moment, in a different place from the real
+      page, and then swap it out: a flicker on every load. So when scripts run,
+      it is hidden before the first paint. Inline, so nothing has to download.
+    -->
+    <script>document.documentElement.classList.add("js");</script>
+    <style>.js [data-fallback]{visibility:hidden}</style>
 
     <!--
       Icons. The SVG is the source and every browser that takes one prefers it,
@@ -96,12 +104,9 @@
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/GTWalsheimProRegular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GTWalsheimProMedium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GeistMono.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <!--
@@ -115,7 +120,7 @@
       <!-- The measure lives on this inner div, not on #root: React replaces the
            children and keeps the element it mounted into, so a style attribute
            up there would outlive the fallback and box the real page. -->
-      <div style="max-width: 1060px; margin: 0 auto; padding: 68px 24px">
+      <div data-fallback style="max-width: 1060px; margin: 0 auto; padding: 68px 24px">
         <h1>The terminal for humans who run agents.</h1>
         <p>
           An ergonomic macOS terminal, built for moving fast with agents. Everything is
