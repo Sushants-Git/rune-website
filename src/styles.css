@@ -865,7 +865,9 @@ code {
   left: 0;
   z-index: -1;
   border-radius: 8px;
-  background: var(--ink);
+  /* A pale fill, not ink: filled black it read as a second primary button
+     beside Download. */
+  background: #ececec;
   transition: translate var(--tour), width var(--tour), height var(--tour);
 }
 
@@ -897,7 +899,7 @@ code {
    up its outline to it. */
 .tour__tab[aria-selected="true"] {
   border-color: transparent;
-  color: #fff;
+  color: var(--ink);
 }
 
 .tour__key {
@@ -2298,4 +2300,80 @@ svg.su__folder {
 
 @media (max-width: 460px) {
   .su__shots { grid-template-columns: 1fr; }
+}
+
+/* --- Dither ---------------------------------------------------------------- */
+
+.dither {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px solid #a8a8a8;
+  background: #fafafa;
+}
+
+/* Behind the tabbed panel too, easing to its width as it changes. */
+.tour__frame {
+  position: relative;
+}
+
+/* The window's own shape, slid 18px down and left: a second sheet under the
+   first. Far enough out that both visible edges have room for the lines. */
+.tour__frame > .dither {
+  z-index: 0;
+  top: 18px;
+  left: -18px;
+  border-radius: 9px;
+  transition: width var(--tour), height var(--tour);
+}
+
+.tour__frame > .tour__shell {
+  z-index: 1;
+}
+
+/* A printed panel behind the hero window, offset so it shows past the window's
+   left and bottom edges, with a hard ink edge like the window's own. */
+.demo {
+  position: relative;
+}
+
+.demo > .dither {
+  z-index: 0;
+  /* Close behind the window, like the offset panel behind a comic frame. */
+  top: 18px;
+  left: -18px;
+  width: calc(100% + 18px + 50vw);
+  height: 100%;
+  border-radius: 12px 0 0 12px;
+}
+
+.demo > :not(.dither) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .demo > .dither { left: -10px; top: 10px; }
+}
+
+/* --- A manga touch in the headline ------------------------------------------
+   One word, barely: "agents" stays solid ink like the rest, with a soft grey
+   screentone shadow of dots slipped a little down and right behind it. */
+
+.tone {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.tone::before {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: 0.06em 0.06em;
+  z-index: -1;
+  color: transparent;
+  background: radial-gradient(circle at 50% 50%, #b4b4b4 0 0.8px, transparent 1.05px) 0 0 / 3px 3px;
+  -webkit-background-clip: text;
+  background-clip: text;
 }

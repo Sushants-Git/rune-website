@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Dither from "./components/Dither";
 import Logo from "./components/Logo";
 import { AppsPanel, TabStrip, WindowsPanel } from "./components/Pickers";
 import Setup from "./components/Setup";
@@ -194,6 +195,8 @@ function Tour() {
           it a little to the right, so going forward the old list leaves left as
           the new one arrives from the right, and going back does the reverse. */}
       <div className="tour__frame" ref={frame} style={tallest ? { minHeight: tallest + 2 } : undefined}>
+        {/* The same inked panel the hero window has, following the shell's size. */}
+        {box && <Dither style={{ width: box.width + 2, height: box.height + 2 }} />}
         <div className="tour__shell" style={box ?? undefined}>
           {VIEWS.map((v, i) => (
             <div
@@ -276,7 +279,14 @@ export default function App() {
               </a>
             </p>
             <h1>
-              The terminal for humans <span className="mark">who run agents</span>.
+              The terminal for humans{" "}
+              <span className="mark">
+                who run{" "}
+                <span className="tone" data-text="agents">
+                  agents
+                </span>
+              </span>
+              .
             </h1>
             <p className="hero__sub">
               See what every agent is doing, and jump to any of them with one key.
@@ -296,6 +306,7 @@ export default function App() {
           </div>
 
           <div className="demo">
+            <Dither />
             <TerminalDemo />
           </div>
         </section>
